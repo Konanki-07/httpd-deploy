@@ -50,9 +50,14 @@ jobs:
           AWX_URL: ${{ secrets.AWX_URL }}
           AWX_TOKEN: ${{ secrets.AWX_TOKEN }}
           AWX_JOB_TEMPLATE_ID: ${{ secrets.AWX_JOB_TEMPLATE_ID }}
+          AWX_CA_CERT: ${{ secrets.AWX_CA_CERT }}
         run: |
+          printf '%s\n' "$AWX_CA_CERT" > awx-ca.pem
+
           curl --fail --silent --show-error \
+            --cacert awx-ca.pem \
             --request POST \
             --header "Authorization: Bearer ${AWX_TOKEN}" \
             --header "Content-Type: application/json" \
             "${AWX_URL%/}/api/v2/job_templates/${AWX_JOB_TEMPLATE_ID}/launch/"
+            
