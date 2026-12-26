@@ -1,4 +1,4 @@
-
+---
 name: HTTPD Ansible CI-CD
 
 on:
@@ -36,4 +36,5 @@ jobs:
 
       - name: Ansible Lint
         run: ansible-lint playbooks/install_httpd.yml
+
 
