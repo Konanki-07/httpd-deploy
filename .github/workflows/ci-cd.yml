@@ -1,4 +1,3 @@
----
 name: HTTPD Ansible CI-CD
 
 on:
@@ -37,4 +36,22 @@ jobs:
       - name: Ansible Lint
         run: ansible-lint playbooks/install_httpd.yml
 
+  deploy:
+    name: Trigger AWX Deployment
+    runs-on: ubuntu-latest
+    needs: validate
 
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Trigger AWX Job Template
+        env:
+          AWX_URL: ${{ secrets.AWX_URL }}
+          AWX_TOKEN: ${{ secrets.AWX_TOKEN }}
+          AWX_JOB_TEMPLATE_ID: ${{ secrets.AWX_JOB_TEMPLATE_ID }}
+        run: |
+          curl --fail --silent --show-error \
+            --request POST \
+            --header "Authorization: Bearer ${AWX_TOKEN}" \
+            --header "Content-Type: application/json" \
+            "${AWX_URL%/}/api/v2/job_templates/${AWX_JOB_TEMPLATE_ID}/launch/"
