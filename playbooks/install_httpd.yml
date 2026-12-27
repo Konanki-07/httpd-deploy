@@ -9,6 +9,7 @@
     users:
       - developer
       - operator
+      - qa
       - testing
       - production
     shell: /bin/bash
