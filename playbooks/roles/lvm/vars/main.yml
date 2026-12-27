@@ -1,0 +1,9 @@
+#SPDX-License-Identifier: MIT-0
+---
+# vars file for roles/lvm
+vg_name: rvg
+lv_name: rlv
+lv_size: 512M
+mpoint: /rmount
+dk: /dev/sdc
+f_type: xfs

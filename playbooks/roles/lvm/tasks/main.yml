@@ -1,0 +1,33 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/lvm
+- name: create pv 
+  community.general.lvm_pv:
+   device:  "{{ dk }}"
+   state: present
+- name: create a vg
+  community.general.lvg:
+   vg: "{{ vg_name }}"
+   pvs: "{{ dk }}"
+- name: create a lv
+  community.general.lvol:
+   lv: "{{ lv_name }}"
+   vg: "{{ vg_name }}"
+   size: "{{ lv_size }}"
+- name: create a xfs
+  community.general.filesystem:
+   fstype: "{{ f_type }}"
+   dev: "/dev/{{ vg_name }}/{{ lv_name }}"
+- name: create a mount point
+  ansible.builtin.file:
+   path: /rmnt
+   state: directory
+   mode: '0755'
+- name: mount the lvm
+  ansible.posix.mount:
+   path: /rmnt
+   src: "/dev/{{ vg_name }}/{{ lv_name }}"
+   fstype: xfs
+   opts: defaults
+   state: mounted
+... 

@@ -1,0 +1,8 @@
+---
+- name: Create a lvm using roles
+  hosts: all
+  become: true
+  gather_facts: true
+
+  roles:
+   - lvm
