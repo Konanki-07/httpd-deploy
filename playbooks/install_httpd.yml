@@ -5,6 +5,15 @@
   become: true
   gather_facts: true
 
+  vars: 
+   users:
+     - developer
+     - operator
+     - testing
+     - production
+   shell: /bin/bash
+   user_group: devops
+
   tasks:
     - name: Verify target OS is RedHat family
       ansible.builtin.assert:
@@ -12,32 +21,17 @@
           - ansible_facts.os_family == "RedHat"
         fail_msg: "This playbook supports RedHat family Linux only."
 
-    - name: Install Apache HTTPD
-      ansible.builtin.dnf:
-        name: httpd
+    - name: Create a group
+      ansible.builtin.group:
+        name: "{{ user_group }}"
         state: present
 
-    - name: Deploy web page
-      ansible.builtin.copy:
-        content: |
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <title>HTTPD CI/CD Demo</title>
-          </head>
-          <body>
-            <h1>Apache HTTPD deployed through Ansible CI/CD</h1>
-            <h1>Helo "{{ansible_facts.hostname}}"... Welcome to CI/CD World!!!</h1>
-            <p>Deployment managed by GitHub Actions and AWX.</p>
-          </body>
-          </html>
-        dest: /var/www/html/index.html
-        owner: root
-        group: root
-        mode: '0644'
+    - name: Install Apache HTTPD
+      ansible.builtin.user:
+        name: "{{ item }}"
+        state: present
+        shell: "{{ shell }}"
+        groups: "{{ user_group }}"
+        append: yes
+      loop: "{{ users }}"
 
-    - name: Enable and start HTTPD
-      ansible.builtin.service:
-        name: httpd
-        enabled: true
-        state: started
