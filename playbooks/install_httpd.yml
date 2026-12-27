@@ -1,37 +1,35 @@
 # Main Play
 ---
 - name: Install and configure HTTPD web server
-  hosts: all 
+  hosts: all
   become: true
   gather_facts: true
 
   vars:
-    users:
-      - developer
-      - operator
-      - qa
-      - testing
-      - production
-    shell: /bin/bash
-    user_group: devops
+    dir: /opt/devops
+    perm: '0775'
+    set_grp: devops
+    set_own: root
+    fil:
+      - developer.txt
+      - testion.txt
+      - production.txt
 
   tasks:
-    - name: Verify target OS is RedHat family
-      ansible.builtin.assert:
-        that:
-          - ansible_facts.os_family == "RedHat"
-        fail_msg: "This playbook supports RedHat family Linux only."
+    - name: Create a directory
+      ansible.builtin.file:
+        path: "{{ dir }}"
+        state: directory
+        owner: "{{ set_own }}"
+        group: "{{ set_grp }}"
+        mode: "{{ perm }}"
 
-    - name: Create a group
-      ansible.builtin.group:
-        name: "{{ user_group }}"
-        state: present
+    - name: Create developer file
+      ansible.builtin.copy:
+        content: "This is {{ item }} file"
+        dest: "{{ dir }}/{{ item }}"
+        owner: "{{ set_own }}"
+        group: "{{ set_grp }}"
+        mode: '0644'
+      loop: "{{ fil }}"
 
-    - name: Create DevOps users
-      ansible.builtin.user:
-        name: "{{ item }}"
-        state: present
-        shell: "{{ shell }}"
-        groups: "{{ user_group }}"
-        append: true
-      loop: "{{ users }}"
