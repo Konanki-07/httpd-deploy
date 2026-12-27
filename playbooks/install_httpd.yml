@@ -32,4 +32,3 @@
         group: "{{ set_grp }}"
         mode: '0644'
       loop: "{{ fil }}"
-
