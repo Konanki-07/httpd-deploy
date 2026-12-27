@@ -5,14 +5,14 @@
   become: true
   gather_facts: true
 
-  vars: 
-   users:
-     - developer
-     - operator
-     - testing
-     - production
-   shell: /bin/bash
-   user_group: devops
+  vars:
+    users:
+      - developer
+      - operator
+      - testing
+      - production
+    shell: /bin/bash
+    user_group: devops
 
   tasks:
     - name: Verify target OS is RedHat family
@@ -26,12 +26,11 @@
         name: "{{ user_group }}"
         state: present
 
-    - name: Install Apache HTTPD
+    - name: Create DevOps users
       ansible.builtin.user:
         name: "{{ item }}"
         state: present
         shell: "{{ shell }}"
         groups: "{{ user_group }}"
-        append: yes
+        append: true
       loop: "{{ users }}"
-
