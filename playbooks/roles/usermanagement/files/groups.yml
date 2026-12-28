@@ -1,13 +1,10 @@
+---
 groups:
  - name: Google
    gid: 5507
- 
  - name: MicroSoft
    gid: 5508
-
  - name: AWS
    gid: 5509
-  
  - name: users
    gid: 5510
-

@@ -7,4 +7,3 @@ lv_size: 512M
 mpoint: /rmount
 dk: /dev/sdc
 f_type: xfs
-
