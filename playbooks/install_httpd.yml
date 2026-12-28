@@ -12,7 +12,7 @@
     set_own: root
     fil:
       - developer.txt
-      - testion.txt
+      - testing.txt
       - production.txt
 
   tasks:
