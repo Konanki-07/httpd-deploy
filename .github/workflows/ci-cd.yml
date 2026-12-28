@@ -14,9 +14,14 @@ jobs:
     name: Validate Ansible Code
     runs-on: ubuntu-latest
 
+    outputs:
+      playbook: ${{ steps.detect.outputs.playbook }}
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Install Python
         uses: actions/setup-python@v5
@@ -34,11 +39,33 @@ jobs:
       - name: YAML Lint
         run: yamllint .
 
+      - name: Detect Latest Changed Playbook
+        id: detect
+        env:
+          BASE_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          PLAYBOOK=$(git log -1 \
+            --format= \
+            --name-only \
+            --diff-filter=ACMR \
+            "$BASE_SHA..$HEAD_SHA" \
+            -- 'playbooks/*.yml' 'playbooks/*.yaml' \
+            | sed '/^$/d' | head -n 1)
+
+          if [ -z "$PLAYBOOK" ]; then
+            echo "No changed Ansible playbook found."
+            exit 1
+          fi
+
+          echo "Selected playbook: $PLAYBOOK"
+          echo "playbook=$PLAYBOOK" >> "$GITHUB_OUTPUT"
+
       - name: Ansible Syntax Check
-        run: ansible-playbook --syntax-check playbooks/install_httpd.yml
+        run: ansible-playbook --syntax-check "${{ steps.detect.outputs.playbook }}"
 
       - name: Ansible Lint
-        run: ansible-lint  playbooks/install_httpd.yml
+        run: ansible-lint "${{ steps.detect.outputs.playbook }}"
 
   deploy:
     name: Trigger AWX Deployment
@@ -48,14 +75,29 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     steps:
-      - name: Trigger AWX Job Template
+      - name: Update AWX Job Template and Launch
         env:
           AWX_URL: ${{ secrets.AWX_URL }}
           AWX_TOKEN: ${{ secrets.AWX_TOKEN }}
           AWX_JOB_TEMPLATE_ID: ${{ secrets.AWX_JOB_TEMPLATE_ID }}
           AWX_CA_CERT: ${{ secrets.AWX_CA_CERT }}
+          PLAYBOOK: ${{ needs.validate.outputs.playbook }}
+
         run: |
           printf '%s\n' "$AWX_CA_CERT" > awx-ca.pem
+
+          echo "Updating AWX Job Template..."
+          echo "Selected playbook: $PLAYBOOK"
+
+          curl --fail --silent --show-error \
+            --cacert awx-ca.pem \
+            --request PATCH \
+            --header "Authorization: Bearer ${AWX_TOKEN}" \
+            --header "Content-Type: application/json" \
+            --data "{\"playbook\":\"${PLAYBOOK}\"}" \
+            "${AWX_URL%/}/api/v2/job_templates/${AWX_JOB_TEMPLATE_ID}/"
+
+          echo "Launching AWX Job Template..."
 
           curl --fail --silent --show-error \
             --cacert awx-ca.pem \
@@ -63,3 +105,5 @@ jobs:
             --header "Authorization: Bearer ${AWX_TOKEN}" \
             --header "Content-Type: application/json" \
             "${AWX_URL%/}/api/v2/job_templates/${AWX_JOB_TEMPLATE_ID}/launch/"
+
+          echo "AWX deployment triggered successfully."
