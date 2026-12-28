@@ -1,5 +1,0 @@
-ansible-core==2.16.4
-jmespath
-netaddr
-ansible-runner
-

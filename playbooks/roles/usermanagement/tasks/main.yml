@@ -1,3 +1,30 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # tasks file for usermanagement
+- name: Collect group information
+  ansible.builtin.include_vars:
+    file: files/groups.yml
+
+- name: Collect user information
+  ansible.builtin.include_vars:
+    file: files/users.yml
+
+- name: Create groups
+  ansible.builtin.group:
+    name: "{{ item.name }}"
+    gid: "{{ item.gid }}"
+    state: present
+  loop: "{{ groups }}"
+
+- name: Create users
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    uid: "{{ item.uid }}"
+    group: "{{ item.name }}"
+    groups: "{{ secondary_group }}"
+    append: true
+    shell: "{{ item.shell }}"
+    home: "{{ item.home }}"
+    create_home: "{{ create_home }}"
+    state: present
+  loop: "{{ users }}"

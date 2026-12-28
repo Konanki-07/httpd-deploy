@@ -1,0 +1,16 @@
+users:
+ - name: Google
+   uid: 4407
+   shell: /bin/bash
+   home: /home/Google
+ 
+ - name: MicroSoft
+   uid: 4408
+   shell: /bin/sh
+   home: /home/MicroSoft
+
+ - name: AWS
+   uid: 4409
+   shell: /bin/sh
+   home: /home/AWS
+
