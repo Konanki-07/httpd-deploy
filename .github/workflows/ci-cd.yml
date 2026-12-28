@@ -31,11 +31,12 @@ jobs:
       - name: Install Ansible Collections
         run: |
           ansible-galaxy collection install \
-           -r playbooks/collections/requirements.yml \
-             --no-deps
+            -r collections/requirements.yml \
+            --no-deps
 
       - name: Verify Installed Collections
         run: ansible-galaxy collection list
+
       - name: YAML Lint
         run: yamllint .
 
