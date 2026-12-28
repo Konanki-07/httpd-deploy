@@ -44,7 +44,7 @@ jobs:
         run: ansible-playbook --syntax-check playbooks/install_httpd.yml
 
       - name: Ansible Lint
-        run: ansible-lint playbooks/install_httpd.yml
+        run: ansible-lint --offline  playbooks/install_httpd.yml
 
   deploy:
     name: Trigger AWX Deployment
