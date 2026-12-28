@@ -14,7 +14,7 @@
     name: "{{ item.name }}"
     gid: "{{ item.gid }}"
     state: present
-  loop: "{{ groups }}"
+  loop: "{{ groups_details }}"
 
 - name: Create users
   ansible.builtin.user:

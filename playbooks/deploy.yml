@@ -1,8 +1,8 @@
 ---
-- name: Create a lvm using roles in GitHub
-  hosts: all
+- name: Create users using Ansible roles
+  hosts: [nani, srikanth, muni, abhi]
   become: true
   gather_facts: true
 
   roles:
-   - usermanagement
+    - usermanagement

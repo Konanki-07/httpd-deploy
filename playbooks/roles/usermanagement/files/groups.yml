@@ -1,5 +1,5 @@
 ---
-groups:
+groups_details:
  - name: Google
    gid: 5507
  - name: MicroSoft
